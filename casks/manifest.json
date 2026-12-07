@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.06.1656",
-  "cask_index_version": "2026.12.06.1656",
-  "cask_index_sha256": "cf43c2a237dac55177c2bd0fa69c6976bf29564277697a7f2da49136b9721242",
-  "cask_index_size": 1963558,
-  "cask_count": 7883,
-  "created_at": "2026-12-06T16:56:38.113725Z"
+  "version": "2026.12.07.0150",
+  "cask_index_version": "2026.12.07.0150",
+  "cask_index_sha256": "7596c6b460894611b273fdeeb27c142530f9518cac095081956bda8f956be4f4",
+  "cask_index_size": 1964955,
+  "cask_count": 7884,
+  "created_at": "2026-12-07T01:50:51.163865Z"
 }
