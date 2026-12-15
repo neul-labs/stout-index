@@ -488,7 +488,7 @@ async def sync_vulnerabilities(
     return manifest
 
 
-async def main_async():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Sync stout vulnerability index from OSV"
     )
@@ -510,8 +510,19 @@ async def main_async():
         action="store_true",
         help="Show what would be done without writing files",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "Accepted so the workflow's \"Force full rebuild\" input works. Every run "
+            "already rebuilds the index and rewrites every file, so this changes nothing."
+        ),
+    )
+    return parser
 
-    args = parser.parse_args()
+
+async def main_async():
+    args = build_parser().parse_args()
 
     # Load mappings
     mappings = load_mappings(args.mappings)

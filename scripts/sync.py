@@ -398,7 +398,7 @@ async def sync(output_dir: Path, full: bool = False) -> dict:
     return manifest
 
 
-async def main_async():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Sync stout index from Homebrew API")
     parser.add_argument(
         "--output",
@@ -408,9 +408,14 @@ async def main_async():
         help="Output directory (default: current directory)",
     )
     parser.add_argument(
+        "--force",
         "--full",
+        dest="force",
         action="store_true",
-        help="Full rebuild (ignore incremental)",
+        help=(
+            "Accepted so the workflow's \"Force full rebuild\" input works. Every run "
+            "already rebuilds the index and rewrites every file, so this changes nothing."
+        ),
     )
     parser.add_argument(
         "--dry-run",
@@ -418,7 +423,11 @@ async def main_async():
         help="Show what would be done without writing files",
     )
 
-    args = parser.parse_args()
+    return parser
+
+
+async def main_async():
+    args = build_parser().parse_args()
 
     if args.dry_run:
         log.info("Dry run mode - no files will be written")
@@ -427,7 +436,7 @@ async def main_async():
         log.info(f"Would process {len(formulas)} formulas")
         return
 
-    manifest = await sync(args.output, full=args.full)
+    manifest = await sync(args.output, full=args.force)
 
     log.info("Sync complete!")
     log.info(f"  Version: {manifest['version']}")

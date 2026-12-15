@@ -465,7 +465,7 @@ async def sync(output_dir: Path, sources: list[str], no_compress: bool = False) 
     }
 
 
-async def main_async():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Sync Linux apps metadata")
     parser.add_argument(
         '--output', '-o',
@@ -495,8 +495,19 @@ async def main_async():
         action='store_true',
         help='Enable verbose logging'
     )
+    parser.add_argument(
+        '--force',
+        action='store_true',
+        help=(
+            "Accepted so the workflow's \"Force full rebuild\" input works. Every run "
+            "already rebuilds the index and rewrites every file, so this changes nothing."
+        ),
+    )
+    return parser
 
-    args = parser.parse_args()
+
+async def main_async():
+    args = build_parser().parse_args()
 
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
