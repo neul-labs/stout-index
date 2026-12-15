@@ -8,6 +8,8 @@
 
 This repository contains pre-processed package metadata that stout downloads for instant searches and queries. By pre-computing indexes at build time rather than runtime, stout answers searches and queries much faster than traditional package managers (a reproducible benchmark is tracked in [neul-labs/stout#31](https://github.com/neul-labs/stout/issues/31)).
 
+For full SQLite table definitions, per-package JSON shapes, and Ed25519 signature verification details, see [FORMAT.md](FORMAT.md).
+
 ## Index Structure
 
 ```
