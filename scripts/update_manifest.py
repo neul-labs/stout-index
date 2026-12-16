@@ -27,6 +27,15 @@ def sha256_file(path: Path) -> str:
     return sha256.hexdigest()
 
 
+# The count field to read from each index's own manifest.json, by index name.
+COUNT_FIELDS = {
+    "formulas": ("formula_count",),
+    "casks": ("cask_count",),
+    "linux-apps": ("count",),
+    "vulnerabilities": ("vulnerability_count",),
+}
+
+
 def get_index_info(base_dir: Path, index_name: str, db_name: str = "index.db.zst") -> dict:
     """Get info about an index database."""
     index_dir = base_dir / index_name
@@ -52,13 +61,13 @@ def get_index_info(base_dir: Path, index_name: str, db_name: str = "index.db.zst
             with open(local_manifest) as f:
                 data = json.load(f)
                 # Try different count field names
-                count = (
-                    data.get("formula_count") or
-                    data.get("cask_count") or
-                    data.get("vulnerability_count") or
-                    data.get("count") or
-                    0
+                # Each index names its count differently. The vulnerabilities
+                # manifest also has formula_count (formulas with at least one
+                # vulnerability), so its own count field must be checked first.
+                fields = COUNT_FIELDS.get(index_name, ()) + (
+                    "formula_count", "cask_count", "vulnerability_count", "count",
                 )
+                count = next((data[f] for f in fields if data.get(f)), 0)
         except (json.JSONDecodeError, KeyError):
             pass
 
