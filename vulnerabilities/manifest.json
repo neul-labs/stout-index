@@ -1,15 +1,16 @@
 {
-  "version": "2026.12.18.1448",
-  "index_version": "2026.12.18.1448",
-  "index_sha256": "7c29388a8845424fa73a7d603b3cba2af16b719664b149d2cee5b93214f4489e",
-  "index_size": 68372,
-  "vulnerability_count": 349,
-  "affected_mapping_count": 360,
-  "formula_count": 19,
+  "version": "2026.12.18.2026",
+  "index_version": "2026.12.18.2026",
+  "index_sha256": "0fbc1143b6735835b991dbb4d70f6a0116b15e7eba822ab975c3dbabb727703f",
+  "index_size": 69990,
+  "vulnerability_count": 350,
+  "affected_mapping_count": 363,
+  "formula_count": 22,
   "ecosystems": [
+    "npm",
     "Go",
     "OSS-Fuzz",
     "crates.io"
   ],
-  "created_at": "2026-12-18T14:48:31.682374Z"
+  "created_at": "2026-12-18T20:26:42.209039Z"
 }
