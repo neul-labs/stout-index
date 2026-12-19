@@ -27,22 +27,28 @@ def sha256_file(path: Path) -> str:
     return sha256.hexdigest()
 
 
-def get_index_info(base_dir: Path, index_name: str, db_name: str = "index.db.zst") -> dict:
+COUNT_KEYS = {
+    "formulas": "formula_count",
+    "casks": "cask_count",
+    "linux-apps": "count",
+    "vulnerabilities": "vulnerability_count",
+}
+
+
+def get_index_info(
+    base_dir: Path, index_name: str, db_name: str = "index.db.zst", count_key: str | None = None
+) -> dict:
     """Get info about an index database."""
     index_dir = base_dir / index_name
     db_path = index_dir / db_name
 
-    if not db_path.exists():
-        return {
-            "count": 0,
-            "db_sha256": "",
-            "db_size": 0,
-            "updated_at": "1970-01-01T00:00:00Z",
-        }
-
-    db_size = db_path.stat().st_size
-    db_sha256 = sha256_file(db_path)
-    updated_at = datetime.fromtimestamp(db_path.stat().st_mtime).isoformat() + "Z"
+    db_size = db_path.stat().st_size if db_path.exists() else 0
+    db_sha256 = sha256_file(db_path) if db_path.exists() else ""
+    updated_at = (
+        datetime.fromtimestamp(db_path.stat().st_mtime).isoformat() + "Z"
+        if db_path.exists()
+        else "1970-01-01T00:00:00Z"
+    )
 
     # Try to get count from local manifest or estimate
     local_manifest = index_dir / "manifest.json"
@@ -51,14 +57,16 @@ def get_index_info(base_dir: Path, index_name: str, db_name: str = "index.db.zst
         try:
             with open(local_manifest) as f:
                 data = json.load(f)
-                # Try different count field names
-                count = (
-                    data.get("formula_count") or
-                    data.get("cask_count") or
-                    data.get("vulnerability_count") or
-                    data.get("count") or
-                    0
-                )
+                if count_key and count_key in data and data[count_key] is not None:
+                    count = data[count_key]
+                else:
+                    count = (
+                        data.get("formula_count")
+                        or data.get("cask_count")
+                        or data.get("vulnerability_count")
+                        or data.get("count")
+                        or 0
+                    )
         except (json.JSONDecodeError, KeyError):
             pass
 
@@ -75,10 +83,10 @@ def update_manifest(output_dir: Path) -> dict:
     log.info(f"Updating manifest in {output_dir}")
 
     # Get info for each index
-    formulas_info = get_index_info(output_dir, "formulas")
-    casks_info = get_index_info(output_dir, "casks")
-    linux_apps_info = get_index_info(output_dir, "linux-apps")
-    vulns_info = get_index_info(output_dir, "vulnerabilities")
+    formulas_info = get_index_info(output_dir, "formulas", count_key=COUNT_KEYS.get("formulas"))
+    casks_info = get_index_info(output_dir, "casks", count_key=COUNT_KEYS.get("casks"))
+    linux_apps_info = get_index_info(output_dir, "linux-apps", count_key=COUNT_KEYS.get("linux-apps"))
+    vulns_info = get_index_info(output_dir, "vulnerabilities", count_key=COUNT_KEYS.get("vulnerabilities"))
 
     # Also check for index.db.zst in root (legacy location)
     root_db = output_dir / "index.db.zst"

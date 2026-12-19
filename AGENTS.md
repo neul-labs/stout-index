@@ -24,6 +24,8 @@ uv run python sync_casks.py --output ../      # casks
 uv run python sync_linux_apps.py --output ../ # AppImage / Flatpak apps
 uv run python sync_vulns.py --output ../      # OSV vulnerabilities
 uv run python update_manifest.py --output ../ # manifest.json
+uv run python verify_index.py --output ../    # verify checksums, DB integrity, counts
+uv run pytest                                 # unit tests
 uv run ruff check .                           # lint (ruff is in the dev group)
 uv run mypy .                                 # type check (mypy is in the dev group)
 ```

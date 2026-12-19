@@ -82,6 +82,11 @@ jobs:
           cd scripts
           uv run python update_manifest.py --output ../
 
+      - name: Verify Index
+        run: |
+          cd scripts
+          uv run python verify_index.py --output ../ ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+
       - name: Sign Indexes
         env:
           STOUT_SIGNING_KEY: ${{ secrets.STOUT_SIGNING_KEY }}
