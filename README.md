@@ -1,5 +1,8 @@
 # stout-index
 
+[![Sync Index](https://github.com/neul-labs/stout-index/actions/workflows/sync.yml/badge.svg)](https://github.com/neul-labs/stout-index/actions/workflows/sync.yml)
+[![License](https://img.shields.io/github/license/neul-labs/stout-index)](LICENSE)
+
 **The pre-computed package index that powers [stout](https://github.com/neul-labs/stout) — a fast, Rust-based drop-in replacement for the Homebrew CLI.** This repo ships ready-to-query formula, cask, Linux-app, and vulnerability indexes so stout can search and resolve packages instantly instead of parsing Ruby at runtime.
 
 **[stout website](https://stout.neullabs.com) · [Documentation](https://docs.neullabs.com/stout) · [Neul Labs](https://www.neullabs.com)**
@@ -175,6 +178,14 @@ To improve the index:
 2. Make changes to sync scripts in `scripts/`
 3. Test locally with `./scripts/sync_all.sh`
 4. Submit a pull request
+
+## Releasing
+
+The index data is published continuously on `main`. Releases mark changes to the index format or the sync tooling:
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section and update the links at the bottom.
+2. Merge, then tag `vX.Y.Z` on `main` and push the tag (`git push origin vX.Y.Z`).
+3. The release workflow creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.
 
 ## Part of the Neul Labs toolchain
 
