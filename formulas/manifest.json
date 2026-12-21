@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.21.1758",
-  "index_version": "2026.12.21.1758",
-  "index_sha256": "9828e37e5ca1b86049129a7b21893d19bf1c4eb014896d6add4f634477aca4eb",
-  "index_size": 2927934,
+  "version": "2026.12.21.2214",
+  "index_version": "2026.12.21.2214",
+  "index_sha256": "787060b9f3b46d2dfb182adc535334361742111c92564d3dcee3c079362a5b55",
+  "index_size": 2928858,
   "formula_count": 8801,
-  "created_at": "2026-12-21T17:58:05.160141Z",
-  "homebrew_commit": "4ec61a3598eb7424e66f01bfe68f929a90da095c"
+  "created_at": "2026-12-21T22:14:17.685569Z",
+  "homebrew_commit": "93bb194278a3dec8b631383104c0904da7539d3f"
 }
