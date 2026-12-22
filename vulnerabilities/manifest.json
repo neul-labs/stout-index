@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.22.0204",
-  "index_version": "2026.12.22.0204",
-  "index_sha256": "932b6c146a581b1640d335425a55b76aad4c46fa18aa659c04a6f3c1b27dc4a8",
-  "index_size": 69917,
+  "version": "2026.12.22.1108",
+  "index_version": "2026.12.22.1108",
+  "index_sha256": "955a8bace47652483a2565ece2a457949b67649b4608af3f3c05bac77aae3e1d",
+  "index_size": 69935,
   "vulnerability_count": 350,
   "affected_mapping_count": 363,
   "formula_count": 22,
@@ -12,5 +12,5 @@
     "OSS-Fuzz",
     "crates.io"
   ],
-  "created_at": "2026-12-22T02:04:24.327279Z"
+  "created_at": "2026-12-22T11:08:29.905555Z"
 }
