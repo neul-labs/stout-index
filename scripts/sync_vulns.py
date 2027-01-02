@@ -192,10 +192,18 @@ def extract_severity(vuln: dict) -> str | None:
 
 
 def extract_fixed_version(vuln: dict) -> str | None:
-    """Extract the fixed version from vulnerability data."""
-    for affected in vuln.get("affected", []):
-        for rng in affected.get("ranges", []):
-            for event in rng.get("events", []):
+    """Extract the fixed version from vulnerability data.
+
+    GIT ranges are skipped: their "fixed" event is a commit hash, not a
+    version a user can upgrade to. ECOSYSTEM and SEMVER ranges carry real
+    versions. The first non-GIT fixed event in document order wins, so the
+    result is deterministic; a GIT-only advisory returns None.
+    """
+    for affected in vuln.get("affected") or []:
+        for rng in affected.get("ranges") or []:
+            if (rng.get("type") or "").upper() == "GIT":
+                continue
+            for event in rng.get("events") or []:
                 if fixed := event.get("fixed"):
                     return fixed
     return None
