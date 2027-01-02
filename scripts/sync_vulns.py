@@ -41,6 +41,16 @@ ZSTD_LEVEL = 19
 
 # Concurrency settings
 MAX_CONCURRENT_QUERIES = 10
+OSV_MAX_ATTEMPTS = 4
+OSV_RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+
+
+class OsvQueryError(RuntimeError):
+    """An OSV query failed after retries; never publish it as no vulnerabilities."""
+
+
+class _RetryableOsvError(OsvQueryError):
+    """A failure worth retrying, unlike a permanent 4xx."""
 
 # Default ecosystem mappings for common formulas
 # Maps formula name -> (ecosystem, package_name)
@@ -124,18 +134,34 @@ async def query_osv(
     semaphore: asyncio.Semaphore,
 ) -> list[dict]:
     """Query OSV API for vulnerabilities affecting a package."""
-    async with semaphore:
+    payload = {"package": {"name": package, "ecosystem": ecosystem}}
+    for attempt in range(1, OSV_MAX_ATTEMPTS + 1):
+        delay = 2 ** (attempt - 1)
         try:
-            async with session.post(
-                OSV_API,
-                json={"package": {"name": package, "ecosystem": ecosystem}},
-            ) as response:
-                response.raise_for_status()
+            async with semaphore, session.post(OSV_API, json=payload) as response:
+                if response.status in OSV_RETRYABLE_STATUSES:
+                    retry_after = response.headers.get("Retry-After")
+                    if retry_after:
+                        try:
+                            delay = min(float(retry_after), 60.0)
+                        except ValueError:
+                            pass
+                    raise _RetryableOsvError(f"OSV returned {response.status}")
+                if response.status >= 400:
+                    # A permanent 4xx (other than 429 above) will not succeed on retry.
+                    raise OsvQueryError(
+                        f"OSV query failed for {ecosystem}/{package}: "
+                        f"OSV returned {response.status}"
+                    )
                 data = await response.json()
                 return data.get("vulns", [])
-        except aiohttp.ClientError as e:
-            log.debug(f"OSV query failed for {ecosystem}/{package}: {e}")
-            return []
+        except (aiohttp.ClientError, TimeoutError, _RetryableOsvError) as e:
+            if attempt == OSV_MAX_ATTEMPTS:
+                raise OsvQueryError(f"OSV query failed for {ecosystem}/{package}: {str(e) or type(e).__name__}") from e
+            log.warning(f"OSV query failed for {ecosystem}/{package} "
+                        f"(attempt {attempt}/{OSV_MAX_ATTEMPTS}), retrying in {delay}s: {str(e) or type(e).__name__}")
+            await asyncio.sleep(delay)
+    raise AssertionError("unreachable")
 
 
 def _cvss_rating(score: float) -> str | None:
@@ -346,15 +372,24 @@ async def sync_vulnerabilities(
 
     # Process results
     formula_vulns: dict[str, tuple[str, str, list[dict]]] = {}
+    failures: list[Exception] = []
     for result in results:
         if isinstance(result, Exception):
-            log.warning(f"Error fetching vulnerabilities: {result}")
+            log.error(f"Error fetching vulnerabilities: {result}")
+            failures.append(result)
             continue
         formula, ecosystem, package, vulns = result
         if vulns:
             formula_vulns[formula] = (ecosystem, package, vulns)
             log.debug(f"  {formula}: {len(vulns)} vulnerabilities")
 
+    if failures:
+        # A failed query must not publish as "no vulnerabilities" (#10):
+        # fail the sync so the previous index stays in place.
+        raise OsvQueryError(
+            f"{len(failures)} OSV quer{'y' if len(failures) == 1 else 'ies'} failed; "
+            "refusing to publish an incomplete vulnerability index"
+        )
     log.info(f"Found vulnerabilities for {len(formula_vulns)} formulas")
 
     # Process results and insert into database
