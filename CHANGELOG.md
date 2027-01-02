@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vulnerability severity is computed from the CVSS v4 or v3 base score with the standard ratings, so critical issues are now rated `critical` (#8).
 
 ### Fixed
+- Keep AppImageHub entries in the Linux app index when the feed supplies `null` for `links` (#32).
 - Every sync script accepts `--force`, so the workflow's "Force full rebuild" option no longer stops the run (#11).
 
 [Unreleased]: https://github.com/neul-labs/stout-index/commits/main

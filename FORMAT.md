@@ -327,6 +327,9 @@ Example (`casks/data/f/firefox.json.zst`, `zap` stanza trimmed for brevity):
 
 ### Linux App (`linux-apps/data/<letter>/<token>.json.zst`)
 
+AppImageHub entries without a download link are still indexed. Their
+`download_url` is `null`. Missing or null category lists become `[]`.
+
 Example (`linux-apps/data/f/f-crm.json.zst`):
 
 ```json

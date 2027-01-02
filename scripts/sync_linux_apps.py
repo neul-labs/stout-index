@@ -97,28 +97,28 @@ async def fetch_appimages(session: aiohttp.ClientSession) -> list[LinuxApp]:
             if not name:
                 continue
 
-            # Get the most recent release
-            links = item.get('links', [])
+            # AppImageHub can return null instead of an empty list.
+            links = item.get('links') or []
+            authors = item.get('authors') or []
+            icons = item.get('icons') or []
+            categories = item.get('categories') or []
+
             download_url = None
             for link in links:
                 if link.get('type') == 'Download':
                     download_url = link.get('url')
                     break
 
-            # Filter None from categories
-            categories = item.get('categories', []) or []
-            categories = [c for c in categories if c is not None]
-
             app = LinuxApp(
                 token=tokenize(name),
                 name=name,
                 version=item.get('version', 'latest'),
                 desc=item.get('description', ''),
-                homepage=item.get('authors', [{}])[0].get('url') if item.get('authors') else None,
+                homepage=authors[0].get('url') if authors else None,
                 source='appimage',
                 download_url=download_url,
-                icon_url=item.get('icons', [None])[0] if item.get('icons') else None,
-                categories=categories,
+                icon_url=icons[0] if icons else None,
+                categories=[c for c in categories if c is not None],
                 license=item.get('license'),
             )
             apps.append(app)
